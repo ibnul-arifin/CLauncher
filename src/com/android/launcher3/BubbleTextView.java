@@ -61,6 +61,9 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 import androidx.annotation.VisibleForTesting;
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 
 import com.android.launcher3.accessibility.BaseAccessibilityDelegate;
 import com.android.launcher3.dot.DotInfo;
@@ -558,6 +561,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                 && shouldIgnoreTouchDown(event.getX(), event.getY())) {
             return false;
         }
+        updatePressSpring(event.getActionMasked());
         if (isLongClickable()) {
             super.onTouchEvent(event);
             mLongPressHelper.onTouchEvent(event);
@@ -566,6 +570,32 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         } else {
             return super.onTouchEvent(event);
         }
+    }
+
+    private static final float PRESS_SCALE = 0.86f;
+    private SpringAnimation mPressSpringX;
+    private SpringAnimation mPressSpringY;
+
+    /** Shrinks the icon while it is held and springs it back on release. */
+    private void updatePressSpring(int action) {
+        if (action == MotionEvent.ACTION_DOWN) {
+            animatePressScale(PRESS_SCALE, SpringForce.DAMPING_RATIO_NO_BOUNCY, 900f);
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            animatePressScale(1f, 0.45f, 500f);
+        }
+    }
+
+    private void animatePressScale(float target, float damping, float stiffness) {
+        if (mPressSpringX == null) {
+            mPressSpringX = new SpringAnimation(this, DynamicAnimation.SCALE_X);
+            mPressSpringY = new SpringAnimation(this, DynamicAnimation.SCALE_Y);
+            mPressSpringX.setSpring(new SpringForce());
+            mPressSpringY.setSpring(new SpringForce());
+        }
+        mPressSpringX.getSpring().setDampingRatio(damping).setStiffness(stiffness);
+        mPressSpringY.getSpring().setDampingRatio(damping).setStiffness(stiffness);
+        mPressSpringX.animateToFinalPosition(target);
+        mPressSpringY.animateToFinalPosition(target);
     }
 
     /**
