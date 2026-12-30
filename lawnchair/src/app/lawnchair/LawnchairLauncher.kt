@@ -404,6 +404,13 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     override fun getActivityLaunchOptions(v: View?, item: ItemInfo?): ActivityOptionsWrapper {
+        // Without the system permission (no QuickSwitch) remote animations are unavailable.
+        val canAnimateRemotely = checkSelfPermission(
+            "android.permission.CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS",
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!canAnimateRemotely && v != null) {
+            return getActivityLaunchOptionsDefault(v)
+        }
         return runCatching {
             super.getActivityLaunchOptions(v, item)
         }.getOrElse {
@@ -428,7 +435,7 @@ class LawnchairLauncher : QuickstepLauncher() {
             }
         }
         val options = Utilities.allowBGLaunch(
-            ActivityOptions.makeClipRevealAnimation(
+            ActivityOptions.makeScaleUpAnimation(
                 v,
                 left,
                 top,
