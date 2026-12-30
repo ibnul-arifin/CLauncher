@@ -200,6 +200,10 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
                             ? dp.workspaceCellPaddingXPx
                             : (int) (dp.edgeMarginPx / 2f);
             child.setPadding(cellPaddingX, cellPaddingY, cellPaddingX, 0);
+            if (child instanceof BubbleTextView && mContainerType == WORKSPACE) {
+                ((BubbleTextView) child).applySpan(lp.width, lp.height,
+                        lp.cellHSpan > 1 || lp.cellVSpan > 1);
+            }
         }
         int childWidthMeasureSpec = MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY);
         int childheightMeasureSpec = MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY);

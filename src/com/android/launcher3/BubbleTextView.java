@@ -177,7 +177,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
     private boolean mLayoutHorizontal;
     private final boolean mIsRtl;
-    private final int mIconSize;
+    private int mIconSize;
 
     @ViewDebug.ExportedProperty(category = "launcher")
     private boolean mHideBadge = false;
@@ -1199,6 +1199,29 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
     protected boolean iconUpdateAnimationEnabled() {
         return mEnableIconUpdateAnimation;
+    }
+
+    private int mDefaultIconSize;
+
+    /** Sizes the icon and its tile for items that cover more than one cell. */
+    void applySpan(int width, int height, boolean large) {
+        if (mIcon == null || (!large && mDefaultIconSize == 0)) return;
+        if (mDefaultIconSize == 0) mDefaultIconSize = mIconSize;
+        int text = (int) (getTextSize() * 1.6f) + getCompoundDrawablePadding();
+        int size = large ? (int) (Math.min(width, height - text) * 0.82f) : mDefaultIconSize;
+        android.graphics.drawable.GradientDrawable tile = null;
+        if (large) {
+            tile = new android.graphics.drawable.GradientDrawable();
+            tile.setColor(0x33FFFFFF);
+            tile.setStroke(2, 0x55FFFFFF);
+            tile.setCornerRadius(Math.min(width, height) * 0.24f);
+        }
+        setBackground(tile);
+        if (large) setPadding(0, Math.max(0, (height - size - text) / 2), 0, 0);
+        if (size != mIconSize) {
+            mIconSize = size;
+            applyCompoundDrawables(mIcon);
+        }
     }
 
     protected void applyCompoundDrawables(Drawable icon) {

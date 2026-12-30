@@ -323,8 +323,8 @@ class WorkspaceItemProcessor(
             c.applyCommonProperties(info)
             info.intent = intent
             info.rank = c.rank
-            info.spanX = 1
-            info.spanY = 1
+            info.spanX = if (c.container == Favorites.CONTAINER_DESKTOP) c.spanX.coerceIn(1, 5) else 1
+            info.spanY = if (c.container == Favorites.CONTAINER_DESKTOP) c.spanY.coerceIn(1, 5) else 1
             info.runtimeStatusFlags = info.runtimeStatusFlags or disabledState
             if (isSafeMode && !PackageManagerHelper.isSystemApp(app.context, intent)) {
                 info.runtimeStatusFlags =

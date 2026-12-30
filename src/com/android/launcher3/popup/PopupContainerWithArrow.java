@@ -516,6 +516,10 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
                     // TODO: add WW logging if want to add logging for long press on popup
                     //  container.
                     //  mLauncher.getUserEventDispatcher().logDeepShortcutsOpen(mOriginalIcon);
+                    if (com.android.launcher3.views.ActivityContext.lookupContext(
+                            mOriginalIcon.getContext()) instanceof com.android.launcher3.Launcher) {
+                        com.android.launcher3.IconResizeFrame.show(mOriginalIcon);
+                    }
                     if (!mIsAboveIcon) {
                         // Show the icon but keep the text hidden.
                         mOriginalIcon.setVisibility(VISIBLE);
